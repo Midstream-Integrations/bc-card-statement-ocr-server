@@ -273,7 +273,8 @@ def submit(assignment, rows, submitted_by: str, on_behalf: str | None = None) ->
 
     # ---------------- is a 2nd approver waiting? (picked in BC when the statement was sent)
     rec = bc.call("GET", f"{bc.req}/RequisitionApprovalInvoices({inv_id})", "Read requisition status")
-    two = rec.get("HigherRequisitionApproval") == "APPROVAL NOT SENT" and bool((rec.get("HigherRequisitionEmail") or "").strip())
+    from reqapproval.bc import second_pending
+    two = second_pending(rec)
 
     # ---------------- signed Requisition Form: Cost = total, G/L = the one string or MULTIPLE,
     # Description left blank, "<Approved|Signed> By: digitally signed by <user> at <Submit time>"

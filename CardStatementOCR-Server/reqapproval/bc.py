@@ -30,7 +30,7 @@ from core.reqform import APPROVED_BY, SIGNED_BY, _download, _money, _stem, stamp
 from core.settings import BC_DIM1_CODE, BC_DIM2_CODE, PUBLIC_URL
 from reqapproval import mailer, store as db
 
-REQ_PY_VERSION = "2026-10-16a"                          # bump on each change; logged on every submit
+REQ_PY_VERSION = "2026-11-30a"                          # bump on each change; logged on every submit
 GL_FORMAT = re.compile(r"^(\d{5})-(\d{2})-(\d{4})$")    # xxxxx-yy-zzzz
 NOT_SENT, SENT, APPROVED = "APPROVAL NOT SENT", "APPROVAL SENT", "APPROVED"
 
@@ -143,8 +143,15 @@ def vendor_invoice(atts: list[dict]) -> dict | None:
     return cand[0] if cand else None
 
 
+def option_value(v) -> str:
+    """A BC Option value as the AL member name. BC's API encodes spaces in Option values as _x0020_
+    (APPROVAL_x0020_NOT_x0020_SENT), so compare on this, never on the raw value."""
+    return (v or "").replace("_x0020_", " ").strip()
+
+
 def second_pending(rec: dict) -> bool:
-    return rec.get("HigherRequisitionApproval") == NOT_SENT and bool((rec.get("HigherRequisitionEmail") or "").strip())
+    return (option_value(rec.get("HigherRequisitionApproval")) == NOT_SENT
+            and bool((rec.get("HigherRequisitionEmail") or "").strip()))
 
 
 # ------------------------------------------------------------------ writes

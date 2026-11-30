@@ -6,6 +6,10 @@ All notable changes to this project are listed here.
 
 First public release.
 
+### Fixed
+
+- **2nd approver at Submit:** BC's API returns the 2nd Requisition Approval option as `APPROVAL_x0020_NOT_x0020_SENT`, so a pending 2nd approval wasn't recognised when the 1st approver submitted. Their signature went on "Approved By:" instead of "Signed By:", and the 2nd approver was only emailed later by the cron sweep. Requisition approvals and card statements now both recognise it.
+
 - **Card statements:** BC uploads the statement PDF and the server lists its cardholders and charges. The issuer is recognized from the PDF; parsers for Huntington and U.S. Bank business cards are included. PDFs are read from their text layer first, and docTR (on the server) is only used for scanned pages.
 - **Receipts portal:** managers sign in with Microsoft 365, upload a receipt per charge (photo, PDF or HEIC) and enter the G/L string. Charges coded to more than one G/L are listed on the Requisition Form with a total per G/L.
 - **Receipt checking (optional):** with `OCR_READ_RECEIPTS=true`, each receipt is read and compared with the charge amount and date. Reading runs in a separate worker and stops after `OCR_TIMEOUT_SECONDS` (default 5); a receipt that times out is still attached and the user is asked to explain it. Off by default, so receipts are simply attached.
