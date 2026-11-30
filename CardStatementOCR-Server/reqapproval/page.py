@@ -216,7 +216,9 @@ def render(token: str, user_email: str, is_admin: bool = False, embedded: bool =
                                            placeholder="1,234.56")
                 gl_txt, amt_txt, unknown = [], [], []
                 for i in range(n):
-                    cols = st.columns([5, 3, 3]) if multi else st.columns([8, 3])
+                    # G/L gets a full-width row (or 3/5 beside the amount) so the 13/13 counter doesn't cover
+                    # the code; the checkbox goes on its own line underneath so its label isn't cut off.
+                    cols = st.columns([3, 2]) if multi else [st.container()]
                     gl_txt.append(cols[0].text_input(
                         f"G/L account {i + 1} (xxxxx-yy-zzzz)" if multi else "G/L account (xxxxx-yy-zzzz)",
                         placeholder="50200-01-1000", max_chars=13, key=f"ra_gl_{token}_{i}",
@@ -224,7 +226,7 @@ def render(token: str, user_email: str, is_admin: bool = False, embedded: bool =
                     if multi:
                         amt_txt.append(cols[1].text_input(f"Amount {i + 1}", placeholder="even split",
                                                           key=f"ra_amt_{token}_{i}"))
-                    unknown.append(cols[-1].checkbox("Don't know the G/L", key=f"ra_unk_{token}_{i}",
+                    unknown.append(st.checkbox("Don't know the G/L", key=f"ra_unk_{token}_{i}",
                                                      help="Leave this G/L blank - it goes to Business Central "
                                                           "uncoded, for Accounts Payable to code."))
                 if multi:

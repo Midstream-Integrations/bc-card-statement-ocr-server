@@ -9,6 +9,7 @@ First public release.
 ### Fixed
 
 - **2nd approver at Submit:** BC's API returns the 2nd Requisition Approval option as `APPROVAL_x0020_NOT_x0020_SENT`, so a pending 2nd approval wasn't recognised when the 1st approver submitted. Their signature went on "Approved By:" instead of "Signed By:", and the 2nd approver was only emailed later by the cron sweep. Requisition approvals and card statements now both recognise it.
+- **Requisition approval page layout:** the G/L box now gets the full width of the panel (3/5 beside the amount when splitting), so the 13/13 counter no longer covers the code. "Don't know the G/L" sits on its own line underneath so its label isn't cut off.
 
 - **Card statements:** BC uploads the statement PDF and the server lists its cardholders and charges. The issuer is recognized from the PDF; parsers for Huntington and U.S. Bank business cards are included. PDFs are read from their text layer first, and docTR (on the server) is only used for scanned pages.
 - **Receipts portal:** managers sign in with Microsoft 365, upload a receipt per charge (photo, PDF or HEIC) and enter the G/L string. Charges coded to more than one G/L are listed on the Requisition Form with a total per G/L.
