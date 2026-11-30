@@ -9,6 +9,7 @@ First public release.
 ### Fixed
 
 - **2nd approver at Submit:** BC's API returns the 2nd Requisition Approval option as its caption (`Not Sent`), not `APPROVAL NOT SENT`, so a pending 2nd approval wasn't recognised when the 1st approver submitted. Their signature went on "Approved By:" instead of "Signed By:", and the 2nd approver was only emailed later by the cron sweep. Requisition approvals and card statements now both recognise it.
+- **2nd approver on a re-sent invoice:** when an invoice was sent for requisition approval again, the 2nd approver's link from the earlier round was still open and marked emailed, so the new round sent no email and set 2nd Requisition Approval to Sent. An open 2nd-approver link older than the current 1st approval is now replaced with a fresh one and emailed.
 - **Requisition approval page layout:** the G/L box now gets the full width of the panel (3/5 beside the amount when splitting), so the 13/13 counter no longer covers the code. "Don't know the G/L" sits on its own line underneath so its label isn't cut off.
 
 - **Card statements:** BC uploads the statement PDF and the server lists its cardholders and charges. The issuer is recognized from the PDF; parsers for Huntington and U.S. Bank business cards are included. PDFs are read from their text layer first, and docTR (on the server) is only used for scanned pages.

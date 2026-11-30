@@ -30,7 +30,7 @@ from core.reqform import APPROVED_BY, SIGNED_BY, _download, _money, _stem, stamp
 from core.settings import BC_DIM1_CODE, BC_DIM2_CODE, PUBLIC_URL
 from reqapproval import mailer, store as db
 
-REQ_PY_VERSION = "2026-11-30b"                          # bump on each change; logged on every submit
+REQ_PY_VERSION = "2026-11-30c"                          # bump on each change; logged on every submit
 GL_FORMAT = re.compile(r"^(\d{5})-(\d{2})-(\d{4})$")    # xxxxx-yy-zzzz
 NOT_SENT, SENT, APPROVED = "APPROVAL NOT SENT", "APPROVAL SENT", "APPROVED"
 
@@ -294,6 +294,11 @@ def send_second(bc: BCClient, rec: dict, company_id: str, first=None, *, source:
     no = rec.get("InvoiceNo") or (first["invoice_no"] if first else "")
     email = (rec.get("HigherRequisitionEmail") or "").strip()
     existing = db.find_open(inv_id, 2)
+    if existing and first and (existing["created_at"] or "") < (first["created_at"] or ""):
+        # left over from an earlier round on this invoice (sent for approval again since): it has the old
+        # amount / G/L / signer, so make a fresh link - db.create supersedes the old one
+        log.info("2nd approval for %s: replacing the link from an earlier round", no)
+        existing = None
     if existing and existing["emailed_at"] and existing["approver_email"] == email.lower():
         log.info("2nd approval for %s already emailed", no)
     else:
